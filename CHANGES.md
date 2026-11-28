@@ -2,6 +2,22 @@
 
 Tov Binyamin Brog
 
+## 28 November 2026 (second): orders held through a crossing, gun rationing, quieter town report
+
+Tov chose these three after the first round of fixes the same day.
+
+- **Orders during a crossing:** an order given while battalions are still crossing stands, and the commander tries again every 10 minutes ("Cannot move off yet: the battalions are still crossing the Cane River. The order stands; we move once we can."). When it goes out, the battalions across come back under command (`releaseBridgehead`). Before, the order was refused and had to be given again.
+- **Gun rationing:** under Auto or Conserve, a battery (not a ship) below 10 percent ammunition fires at half rate, for half the shells. Before, a battery fired each refill the moment it arrived: Red's field artillery in Tov's tutorial game sat at zero for most of 22 hours. It now keeps about 7 percent in hand. A first try that rationed from 30 percent weakened the German guns at Carentan enough to let the town fall on D-Day in Overlord, so the threshold is 10 percent.
+- **Town report:** "Holding outside the town" (when the commander gives a reason not to go in) comes once in 12 hours, as "Moving in to clear the town" already does. Before, every three hours.
+- **Build tag:** `BUILD` is 2026-11-28b.
+
+**Checks, with both of today's changes together, against the engine before today (fd53776).**
+- Tov's save: same course as after the first round; the 1225 order to 1st Infantry waits and goes out at 1305 with all three battalions.
+- Regression, 48 hours, seed 12345: every fingerprint changes. Objectives held differ in Market Garden (3), Bastogne (2), Sicily (2) and Gazala (1); the same in Kasserine, Salerno, Falaise and both tutorials. German losses rise in Bastogne (7.4 against 3.4) and Falaise (22.2 against 17.4).
+- France 1944: command tests pass. Exercise Cumberland on five seeds (79, 7, 11, 23, 101): Blue wins all five (50-30, 70-10, 60-20, 80-0, 70-10), Dixon Springs in four. Overlord, 168 hours, seed 7: Carentan held from 12 June (history 12 June); Caen first entered 6 June and not held after a week (history 9 July; before today, held from 6 June); 7 objectives against 8; losses 26 Allied and 43 German battalion-equivalents (34 and 33 before).
+- Sarn Corridor, 200 hours: seed 12345, corridor taken, Valdenmark holds 17 objectives (16 before), losses 10 and 49 (12 and 45); seed 7, corridor taken, 16 objectives (15), losses 14 and 48 (11 and 42). Run times 194 to 199 s against 168 to 180 s before, with two runs sharing the machine each time (not measured alone).
+- Lines of Advance page, build 2026-11-28b, in headless Chrome: Tov's save loads and runs on with no script errors.
+
 ## 28 November 2026: river crossings, bridgeheads, encirclement and reports (from Tov's Lines of Advance tutorial save)
 
 Found by replaying Tov's Exercise Cane River save (build 22c, 15 June 1943, 1013 hours) in a headless copy of the engine. Every change below fixes a fault, so it applies to every game; none needs a setting.

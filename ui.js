@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id), SPEEDS = [1, 4, 12, 40];
   let selPress = 1;
   let selCorps = false, S = null, R = null, speed = 0, lastSp = 1, last = 0, hudT = 0, tab = 'forces', mode = null, menuSc = 0, menuSide = 0, menuDiff = 1, menuVary = 1, menuLearn = 1, logN = -1, toastT = 0, tape = [], curDT = .25, gameSeed = 0, gameOpt = null, autoT = 0, selThen = 'hold', selFor = 0, selStretch = false, logF = 'all', runEv = false, evI = 0;
-  const BUILD = '2026-11-28a', BUILD_MIN = '2026-11-21c', DTS = [.25, .25, .5, 1];
+  const BUILD = '2026-11-28b', BUILD_MIN = '2026-11-21c', DTS = [.25, .25, .5, 1];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const bar = (v, cls) => '<span class="bar ' + (cls || '') + '"><i style="width:' + Math.round(clamp(v, 0, 1) * 100) + '%;background:' + (v > .6 ? '#4f9a4a' : v > .35 ? '#c9a52a' : '#c0432f') + '"></i></span><span class="pc">' + Math.round(clamp(v, 0, 1) * 100) + '%</span>';
   // the game's own name and lines (GAMECFG, from game.json, set by the page builder); without it the page keeps the template's words

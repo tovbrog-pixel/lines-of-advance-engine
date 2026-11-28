@@ -13,7 +13,7 @@ const EXT_KM = .75;   // half a battalion frontage: a unit of bns battalions rea
 // how hard an attack presses: need scales the odds the commander wants; coh is the formation cohesion below which he halts; ret shifts the cohesion at which battalions fall back
 const PRESS = [{ n: 'Probe', need: 1.35, coh: .5, ret: .06 }, { n: 'Deliberate', need: 1, coh: .42, ret: 0 }, { n: 'Determined', need: .75, coh: .32, ret: -.04 }, { n: 'Whatever the cost', need: .5, coh: .22, ret: -.08 }];
 const DOCT = { US: { delay: .9, init: 1, mass: .15, crad: 1.1, n: 'US: fire direction centres mass the guns; combat commands regroup quickly' }, UK: { delay: 1.15, init: .7, mass: .15, crad: 1, n: 'British: deliberate, artillery-heavy set-piece fire plans; slower orders' }, GE: { delay: .8, init: 1.4, mass: .06, crad: 1.1, n: 'German: mission-type orders; fast staff work and junior initiative' }, IT: { delay: 1.25, init: .6, mass: .04, crad: .75, n: 'Italian: few radios; slow orders and a short command reach' } };
-const RETRY = /disorganised|ammunition|fuel/;   // refusals that time cures: the order stands and the commander tries again
+const RETRY = /disorganised|ammunition|fuel|still crossing/;   // refusals that time cures: the order stands and the commander tries again
 const INDEP = { rec: 1, cdo: 1 }, FMISS = { R: 'Reinforcing', GS: 'General support', GSR: 'General support, reinforcing' };
 const AMMO = { ship: .006, shipRefill: .015, inf: .005, arm: .0065, ind: .009, refill: .035, refillArt: .05 }, ATT = { str: 2.4, coh: 1.8 };
 const WXVIS = { clear: 1, cloud: 1, overcast: .9, rain: .75, fog: .45, snow: .65, dust: .35 };
@@ -174,7 +174,7 @@ function createSim(sc, player, seed, opt) {
     return out;
   };
   S.issueOrder = function (F, path, line, opt) {
-    if (!leads(F).length) { let n = 0, xn = ''; for (const X of S.xings) if (X.F === F && !X.q.length) for (const u of X.landed) if (u.active && !u.dead && u.det) { u.det = null; u.slot = null; u.goal = null; u.path = null; u.needPath = true; u.xs = null; n++; xn = X.n; } if (n) say(F, (n === 1 ? 'The battalion' : 'The ' + n + ' battalions') + ' holding the bridgehead over the ' + xn + (n === 1 ? ' comes' : ' come') + ' back under command for the new order.', 1); }   // before, every order was refused for want of fighting units
+    releaseBridgehead(F);
     opt = opt || {}; if (F.s === player) { const L = line && line.length ? line : path; if (L && L.length) { let mx = 0, my = 0; for (const q of L) { mx += q[0]; my += q[1]; } mx /= L.length; my /= L.length; if (S.haltBlock(F, mx, my)) { say(F, sc.halt.why, 2); F.status = 'Held at the army group boundary'; return 'halt'; } } }
     if (!opt.free) { F.clrV = null; F.clrTry = 0; }   // a new order from the player starts the town-clearing reports afresh
     const pend = F.order && F.order.st === 'pending', prev = F.order && F.order.st === 'active' && F.order.L > 1, pendLeft = pend ? Math.max(0, F.order.t0 - S.t) : 0;
@@ -262,8 +262,11 @@ function createSim(sc, player, seed, opt) {
     else { const u = mkSub(F, it.k, it.n, it.size || 1, it.x, it.y); const p = u.mv === 'ship' ? [it.x, it.y] : (map.snap(u.mvi, it.x, it.y, 6) || [it.x, it.y]); u.x = p[0]; u.y = p[1]; u.active = true; u.pool = it; it.sub = u; F.subs.push(u); F.stock += u.size * 2 * (F.cap > 0 ? F.stock / F.cap : 1); F.cap += u.size * 2; }   /* a battalion from the pool brings its own load at the division's present level: attaching it raised the division's capacity alone, so the supply bar fell with the clock stopped (fix A5) */
     it.F = F; it.sub.fm = null; it.sub.fmT = 0; if (F.order) F.order.slots = null; if (it.sub.cls === 'eng') F.needEng = false; return true;
   };
+  // a formation whose only fighting battalions hold a bridgehead takes them back for a new order; before, every order was refused for want of fighting units
+  function releaseBridgehead(F) { if (leads(F).length) return; let n = 0, xn = ''; for (const X of S.xings) if (X.F === F && !X.q.length) for (const u of X.landed) if (u.active && !u.dead && u.det) { u.det = null; u.slot = null; u.goal = null; u.path = null; u.needPath = true; u.xs = null; n++; xn = X.n; } if (n) say(F, (n === 1 ? 'The battalion' : 'The ' + n + ' battalions') + ' holding the bridgehead over the ' + xn + (n === 1 ? ' comes' : ' come') + ' back under command for the new order.', 1); }
   function canComply(F, O) {
-    const A = field(F), L = leads(F); if (!L.length) { const X = S.xings.find(X => X.F === F && !X.done && X.q.length); return X ? 'the battalions are still crossing the ' + X.n + '. Give the order again once they are across' : 'no fighting units left'; }
+    releaseBridgehead(F);   // an order that waited for the crossing goes out with the battalions now across
+    const A = field(F), L = leads(F); if (!L.length) { const X = S.xings.find(X => X.F === F && !X.done && X.q.length); return X ? 'the battalions are still crossing the ' + X.n : 'no fighting units left'; }
     const hard = F.cmd.ag < .82;
     if (hard && S.cohesion(F) < .3) return 'the formation is disorganised and must rally first';
     if (hard && S.strength(F) < .28) return 'the formation is combat ineffective';
@@ -428,7 +431,7 @@ function createSim(sc, player, seed, opt) {
       if (tv) { F.clrT = S.t + 180; const first = F.clrV !== tv || S.t > (F.clrMsgT || 0); F.clrV = tv; let ep = 0, mine = 0; for (const e of en) if (Math.hypot(e.x - tv.x, e.y - tv.y) < 1.5) ep += pow(e); for (const u of L) mine += pow(u);
         const why = low ? 'supply is short' : F.isolated ? 'we are cut off' : str < .5 ? 'the formation is too weak' : coh < .5 ? 'the battalions need to reorganise' : ep > mine * 1.2 ? 'the garrison is too strong for us alone' : null;
         if (!why && autoOrder(F, tv.x, tv.y, false, { free: true, then: 'hold' })) { if (first) { F.clrMsgT = S.t + 720; say(F, tv.n + ' is still in enemy hands. Moving in to clear the town' + (F.clrTry ? ' again' : '') + '.', 1, tv.x, tv.y); } F.clrTry = 1; return true; }   // the commander keeps going back in every three hours; the report comes once in twelve hours (before, every attempt)
-        say(F, tv.n + ' is still in enemy hands' + (why ? ', and ' + why : '') + '. Holding outside the town.', 2, tv.x, tv.y); } }
+        if (first) { F.clrMsgT = S.t + 720; say(F, tv.n + ' is still in enemy hands' + (why ? ', and ' + why : '') + '. Holding outside the town.', 2, tv.x, tv.y); } } }   // once in twelve hours (before, every three)
     // an aggressive commander told to hold may still take an opening he sees
     if (!aiF(F) && (th === 'hold' || th === 'dig' || th === 'reserve') && F.cmd.ag >= .75 && S.t >= (F.initT || 0) && S.t - O.doneT > 45 && str > .6 && coh > .6 && F.stock > F.cap * .5 && !F.isolated) {
       let tx = null, ty = null, what = null; if (shaken >= 2 && !formed) { tx = sx / shaken; ty = sy / shaken; what = 'the enemy in front of us is breaking'; }
@@ -459,7 +462,7 @@ function createSim(sc, player, seed, opt) {
     if (!O) { F.status = contact ? 'Engaged, no orders' : 'Awaiting orders'; if (under > 1 && en.length) reqCAS(F, en[0]); return; }
     // a refusal that time cures (disorganised, out of ammunition or fuel) keeps the order standing: the commander tries again each hour
     // and moves off once he can (Sarn Corridor play: the player's divisions stood refused for days, about six at any hour)
-    if (O.st === 'refused') { if (RETRY.test(O.why) && S.t - (O.refT || O.t0) >= 60) { O.st = 'pending'; O.t0 = S.t; } else { F.status = (RETRY.test(O.why) ? 'Rallying before moving off: ' : 'Refused: ') + O.why; return; } }
+    if (O.st === 'refused') { if (RETRY.test(O.why) && S.t - (O.refT || O.t0) >= (/still crossing/.test(O.why) ? 10 : 60)) { O.st = 'pending'; O.t0 = S.t; } else { F.status = (RETRY.test(O.why) ? 'Rallying before moving off: ' : 'Refused: ') + O.why; return; } }
     if (O.st === 'pending') {
       if (S.t < O.t0) { F.status = 'Preparing orders (' + Math.ceil(O.t0 - S.t) + ' min)'; return; }
       const why = canComply(F, O); if (why) { const again = O.why === why; O.st = 'refused'; O.why = why; O.refT = S.t; if (!again) say(F, RETRY.test(why) ? 'Cannot move off yet: ' + why + '. The order stands; we move once we can.' : 'Cannot comply: ' + why + '.', 2); F.status = (RETRY.test(why) ? 'Rallying before moving off: ' : 'Refused: ') + why; return; }
@@ -655,7 +658,7 @@ function createSim(sc, player, seed, opt) {
     const k = u.k, ek = e.k, ind = k.ir > 0;
     const eff = (.4 + .6 * u.coh) * (1 - .35 * Math.max(0, (u.fat || 0) - .4) / .6) * (u.ammo > .05 ? 1 : .25) * (u.moving ? .6 : 1) * u.xp * (S.night && !ind ? .6 : 1) * u.str * u.size / (k.size) * (1 - .5 * u.f.dis) * (u.oc ? .85 : 1) * (u.aaRole && u.k.aa && d > .8 ? .35 : 1);
     const cov = COVER[e.tc] * (1 - .6 * e.ent) * (e.f.post === 'rest' ? 1.25 : 1) * (e.moving ? 1.3 : 1) * (e.moving && e.coh < .6 && !ind ? 1.6 : 1), close = !ind && d < .45 ? ((k.cls === 'arm' || k.cls === 'mech') && ek.arm < 20 && COVER[e.tc] >= 1 ? 5 : 3) : 1;
-    const fd = fireRate(u.f); let soft = k.sa * eff * cov * close * (.6 + .4 * fd), hard = 0;
+    const fd = fireRate(u.f) * (ind && u.mv !== 'ship' && u.f.fireD !== 'free' && u.ammo < .1 ? .5 : 1); let soft = k.sa * eff * cov * close * (.6 + .4 * fd), hard = 0;   // a battery short of shells spaces its fire (before, it fired each refill the moment it arrived)
     if (ind) { if (u.mv === 'ship' && d > 12) soft *= .55; soft *= (1 + Math.min(.6, (DOCT[u.f.nat] || DOCT.US).mass * Math.max(0, e.artN - 1))) * .85 * (S.t - e.seenT < 3 ? 1 : .6) * (1 - .45 * e.ent) * (e.ned > 1.6 ? .35 : 1); if (ek.arm > 20) soft *= .22; else if (ek.arm > 0) soft *= .6; }
     else {
       if (ek.arm > 20) soft *= .08; else if (ek.arm > 0) soft *= .45;
