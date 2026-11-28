@@ -98,7 +98,7 @@ function attachTheater(S) {
           if (!pick) for (const F of live) { if (!F.thSec || !mobile(F) || S.strength(F) < cfg.lendStr || S.t - (F.thMoveT || 0) < cfg.lendCoolH * 60 || enemyAt(T.sectors[F.thSec].p) >= cfg.lendE) continue; const c = centre(F), d = Math.hypot(c[0] - tv.x, c[1] - tv.y); if (d < pd) { pd = d; pick = F; } }
           if (pick) { const dx = tv.x - lead.x, dy = tv.y - lead.y, l = Math.hypot(dx, dy) || 1, b = [dx / l, dy / l], key = 'blk:' + tv.n;
             T.sectors[key] = { n: tv.n, p: [tv.x, tv.y], line: [[tv.x - b[1] * 6, tv.y + b[0] * 6], [tv.x + b[1] * 6, tv.y - b[0] * 6]], back: b };
-            st.res = st.res.filter(G => G !== pick); hold(pick, key); st.moves++; note('The enemy is loose behind the front near ' + (S.nearTown ? S.nearTown(lead.x, lead.y).replace(/^near /, '') : tv.n) + '. ' + pick.n + ' moves to block at ' + tv.n + '.', 2); } } } }
+            st.res = st.res.filter(G => G !== pick); hold(pick, key); st.moves++; note('The enemy is loose behind the front near ' + (S.townName ? S.townName(lead.x, lead.y) : tv.n) + '. ' + pick.n + ' moves to block at ' + tv.n + '.', 2); } } } }
     // an important objective with nobody in it: while the enemy is within coverE km, a division goes to hold it. A reserve goes first; failing that the nearest division
     // whose sector keeps coverLeave battalions of other formations. One objective a tick. (coverPts 0 switches the rule off.)
     if (cfg.coverPts) for (const v of S.vp) { const key = 'cov:' + v.n; if (v.own !== s || v.pts < cfg.coverPts || count(s, v.x, v.y, cfg.coverR) >= cfg.coverBn) continue;
