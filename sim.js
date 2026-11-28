@@ -735,7 +735,7 @@ function createSim(sc, player, seed, opt) {
         if (!ok) { const X = S.xings.find(X => X.s === F.s && X.landed.includes(u)); if (X && X.boats.st === 'site' && X.boats.n > 0) ok = 'boats'; }   // boats still at the crossing keep a lodgement fed
         if (!ok && S.src[F.s].some(q => !q.captured && !q.air && !q.booty && S.t >= q.t * 60 && Math.hypot(q.x - u.x, q.y - u.y) < 3)) ok = 'beach';   // a battalion within 3 km of its own beach or port is fed over it
         if (!ok) { if (!u.cut) u.cutT = S.t; } u.cut = !ok; u.boatFed = ok === 'boats';
-        if (u.cut) { cutN++; if (!u.cutRep && S.t - u.cutT >= 60 && S.t > (F.cutMsgT || 0)) { u.cutRep = true; F.cutMsgT = S.t + 120; say(F, u.n + ' is cut off from headquarters ' + nearTown(u.x, u.y) + '. It has only what it carries.', 2, u.x, u.y); } } else u.cutRep = false; }
+        if (u.cut) { cutN++; if (!u.cutRep && S.t - u.cutT >= 60 && S.t > (F.cutMsgT || 0) && S.t > (u.cutMsgT || 0)) { u.cutRep = true; F.cutMsgT = S.t + 120; u.cutMsgT = S.t + 360;   /* once in six hours for each battalion: before, a link that came and went reported the same battalion again */ say(F, u.n + ' is cut off from headquarters ' + nearTown(u.x, u.y) + '. It has only what it carries.', 2, u.x, u.y); } } else u.cutRep = false; }
       F.cutN = cutN; }
     // rations and water, drawn every day whether the formation fights or not; double in the desert
     for (const F of S.forms) if (F.active && !F.dead) { let n = 0; for (const u of F.subs) if (u.active && !u.dead && u.mv !== 'ship' && !u.cut) n += u.size; F.stock = Math.max(0, F.stock - n * RATION * (S.desert ? 1.5 : 1) / 144); }

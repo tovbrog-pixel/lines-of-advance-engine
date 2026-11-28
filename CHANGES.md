@@ -2,6 +2,15 @@
 
 Tov Binyamin Brog
 
+## 28 November 2026 (third): help card, card prompt and a report throttle; no change to any battle
+
+- **Help card:** the River crossings, Cut off, Fire discipline and Supply entries describe today's rules: the steady battalion that secures a bridgehead, engineers called to the bank, the fall-back on the landing, the next order bringing the bridgehead back, orders waiting through a crossing, the hourly road check, rationed fire when encircled, the battery rule below 10 percent and the 1.2 km depot distance.
+- **Card prompt:** when a bridge set waits at a crossing and the formation has no engineers, the card says so ("The bridge set is at the Cane River crossing, and the formation has no engineers to lay it.") beside the Attach engineers button. Before, the same button carried the blown-bridge wording.
+- **Cut-off report:** "cut off from headquarters" comes once in six hours for each battalion. Before, a link that came and went reported the same battalion again.
+- **Build tag:** `BUILD` is 2026-11-28c.
+
+**Checks.** France 1944's regression suite, fingerprints recorded on babf91d and run again on this change: all nine scenarios match, so no battle plays differently. In Tov's save at 0840 on day 1 the card shows the new prompt, and the prompt clears once the engineers are attached at 0844. The page loads Tov's save and shows the new help text with no script errors. Sarn Corridor's corridor scenario, 200 hours, seed 12345, each run alone on the machine: 147.7 s on babf91d against 151.1 s on fd53776, so the slower times reported in the second entry came from runs sharing the machine.
+
 ## 28 November 2026 (second): orders held through a crossing, gun rationing, quieter town report
 
 Tov chose these three after the first round of fixes the same day.
