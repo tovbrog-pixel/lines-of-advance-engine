@@ -20,6 +20,8 @@ Found by replaying Tov's Exercise Cane River save (build 22c, 15 June 1943, 1013
 - **Town clearing report:** a formation still going back into an enemy-held town every three hours reports it once in 12 hours. The attacks themselves are unchanged.
 - **Build tag:** `BUILD` is 2026-11-28a.
 
+**Hand-off (Tov's decision, 28 November):** each game's own chat takes this change when ready. In the game repository: `tools/engine.sh pull`, then the game's checks (France 1944: `tools/regress.js`, `tools/test-command.js`, `tools/tutorial-run.js` on five seeds; Sarn Corridor: `tools/regress.js` and the corridor scenario at 200 hours), record the new regression baselines, and queue one AI-vs-AI batch on GitHub Actions before other work goes on top. The cut-off attrition rate stays at about 1 percent a day by Tov's choice.
+
 **Checks.**
 - Tov's save on this engine: the bridge opens at 1251 on day 1 (never before), the Harlan bridge is repaired at 1441, 3rd Bn, 1st Infantry survives, the battalions across stay at the landing until the bridge opens, and the three bridgehead battalions return to command with the next order.
 - Regression (France 1944 and Sarn Corridor, the same nine scenarios): every fingerprint changes, mostly from the hourly encirclement check and the depot distance; both games re-record. Same speed (61 s against 63 s). At 48 hours, seed 12345: objectives held are unchanged in Kasserine, Bastogne, Falaise and both tutorials; Salerno differs by 2, Market Garden by 4, Gazala and Sicily by 1. More formations are flagged isolated at some point (Salerno 15 against 5, Market Garden 19 against 11, Falaise 7 against 2, Sicily 24 against 12); the Salerno cases checked by hand had no supply road by the engine's own rule.
